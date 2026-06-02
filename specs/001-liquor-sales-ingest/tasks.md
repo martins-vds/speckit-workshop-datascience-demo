@@ -54,14 +54,14 @@
 
 - [X] T010 [P] [US1] Create golden-file fixture `tests/fixtures/soda_2020_10rows.json` — 10 representative rows including at least 1 row with null `sale_dollars` and 1 row with negative `sale_dollars` for quality flag testing
 - [X] T011 [P] [US1] Write unit tests for SODA client in `tests/test_soda_client.py` — mock httpx to test: single-page fetch, multi-page pagination (response with 50000 rows then < 50000), empty response returns empty list, HTTP 429 retry logic (succeed after 2 retries), HTTP 429 exhaustion (3 failures → raises), connection error raises, malformed JSON raises
-- [ ] T012 [P] [US1] Write unit tests for Polars transform in `tests/test_transform.py` — test: correct type casting of all numeric/date columns, `_quality_flag` is True when `sale_dollars` is null, `_quality_flag` is True when `sale_dollars` ≤ 0, `_quality_flag` is False for valid rows, unwanted columns (`store_location`, computed) are dropped, row count preserved (no rows dropped)
-- [ ] T013 [P] [US1] Write unit tests for DuckDB operations in `tests/test_db.py` — test: `ensure_schema()` creates table on fresh DB, `upsert_year()` inserts rows correctly, `upsert_year()` deletes old rows for same year before inserting (idempotency), transaction rolls back on simulated error
+- [X] T012 [P] [US1] Write unit tests for Polars transform in `tests/test_transform.py` — test: correct type casting of all numeric/date columns, `_quality_flag` is True when `sale_dollars` is null, `_quality_flag` is True when `sale_dollars` ≤ 0, `_quality_flag` is False for valid rows, unwanted columns (`store_location`, computed) are dropped, row count preserved (no rows dropped)
+- [X] T013 [P] [US1] Write unit tests for DuckDB operations in `tests/test_db.py` — test: `ensure_schema()` creates table on fresh DB, `upsert_year()` inserts rows correctly, `upsert_year()` deletes old rows for same year before inserting (idempotency), transaction rolls back on simulated error
 - [X] T014 [P] [US1] Write golden-file integration test in `tests/test_ingest_integration.py` — mock httpx to return `soda_2020_10rows.json`, run full pipeline against in-memory DuckDB, assert: exit code 0, stdout contains correct `Records fetched`, `Records stored`, `Quality issues` counts, DB contains exactly 10 rows, `_quality_flag` set correctly
-- [ ] T015 [P] [US1] Write idempotency test in `tests/test_idempotency.py` — run integration pipeline twice with same fixture, assert row count unchanged after second run
+- [X] T015 [P] [US1] Write idempotency test in `tests/test_idempotency.py` — run integration pipeline twice with same fixture, assert row count unchanged after second run
 
 ### Implementation for User Story 1
 
-- [ ] T016 [US1] Implement CLI entrypoint in `src/pipeline/cli.py` — argparse with `ingest` subcommand, `--year` argument, year validation (4-digit integer, not in future), call orchestration: validate → fetch → transform → upsert → print summary. Wire exit codes per error-codes contract. Errors to stderr, progress and summary to stdout per cli-output contract.
+- [X] T016 [US1] Implement CLI entrypoint in `src/pipeline/cli.py` — argparse with `ingest` subcommand, `--year` argument, year validation (4-digit integer, not in future), call orchestration: validate → fetch → transform → upsert → print summary. Wire exit codes per error-codes contract. Errors to stderr, progress and summary to stdout per cli-output contract.
 
 **Checkpoint**: At this point, `pipeline ingest --year <YEAR>` should be fully functional and all tests should pass
 
@@ -79,7 +79,7 @@
 
 ### Implementation for User Story 4
 
-- [ ] T018 [US4] Verify and harden error propagation in `src/pipeline/cli.py` — ensure httpx errors map to exit codes 3/4/5 per contract, DuckDB errors map to exit code 6, all error messages match the exact format in `contracts/error-codes.md`, all errors print to stderr
+- [X] T018 [US4] Verify and harden error propagation in `src/pipeline/cli.py` — ensure httpx errors map to exit codes 3/4/5 per contract, DuckDB errors map to exit code 6, all error messages match the exact format in `contracts/error-codes.md`, all errors print to stderr
 
 **Checkpoint**: All error scenarios tested and producing correct exit codes and messages
 
