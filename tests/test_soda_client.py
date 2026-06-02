@@ -116,6 +116,24 @@ class TestFetchYearPagination:
         assert len(result) == 5
         assert client.get.call_count == 2
 
+    @patch("pipeline.soda_client.PAGE_SIZE", 3)
+    @patch("pipeline.soda_client.httpx.Client")
+    def test_pagination_terminates_on_duplicate_pages(self, mock_client_cls):
+        """When the API ignores $offset and returns the same rows, pagination must stop."""
+        client = MagicMock()
+        mock_client_cls.return_value.__enter__ = MagicMock(return_value=client)
+        mock_client_cls.return_value.__exit__ = MagicMock(return_value=False)
+
+        # Simulate the API ignoring $offset — always returns the same full page
+        same_page = [{"invoice_line_no": f"INV-{i}"} for i in range(3)]
+        client.get.return_value = _mock_response(200, same_page)
+
+        result = fetch_year(2020)
+
+        # Should detect duplicate data and stop, not loop forever
+        assert len(result) == 3  # only first page's data
+        assert client.get.call_count == 2  # fetched page 1, detected dup on page 2
+
     @patch("pipeline.soda_client.httpx.Client")
     def test_empty_response_returns_empty_list(self, mock_client_cls):
         """When API returns zero rows, result is an empty list."""

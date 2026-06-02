@@ -40,6 +40,7 @@ def fetch_year(year: int) -> list[dict]:
     offset = 0
     all_rows: list[dict] = []
     page = 0
+    prev_first_row: dict | None = None
 
     print(f"Fetching Iowa Liquor Sales for {year}...")
 
@@ -56,6 +57,17 @@ def fetch_year(year: int) -> list[dict]:
 
             if len(rows) == 0:
                 break
+
+            # Detect duplicate pages (API silently ignoring $offset)
+            if prev_first_row is not None and rows[0] == prev_first_row:
+                print(
+                    f"  Warning: Page {page} returned duplicate data "
+                    f"(API may not support $offset > {offset - PAGE_SIZE}). "
+                    f"Stopping pagination.",
+                    file=__import__("sys").stderr,
+                )
+                break
+            prev_first_row = rows[0]
 
             print(f"  Page {page}: {len(rows)} records")
             all_rows.extend(rows)
