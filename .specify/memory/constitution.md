@@ -1,50 +1,97 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+  Sync Impact Report
+  ==================
+  Version change: N/A → 1.0.0 (initial ratification)
+  Modified principles: None (initial creation)
+  Added sections:
+    - Core Principles (5 principles)
+    - Development Workflow
+    - Quality Gates
+    - Governance
+  Removed sections: None
+  Templates requiring updates:
+    - .specify/templates/plan-template.md ✅ compatible (Constitution Check section present)
+    - .specify/templates/spec-template.md ✅ compatible (user stories + requirements align)
+    - .specify/templates/tasks-template.md ✅ compatible (phase structure supports testing-first)
+  Follow-up TODOs: None
+-->
+
+# Data Science Pipeline Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Code Quality
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+All production code MUST follow consistent style, structure, and
+maintainability standards. Linting and formatting tools MUST be configured
+and enforced in CI. Functions MUST have clear, single responsibilities.
+Modules MUST be organized by domain concern (data ingestion, transformation,
+analysis, output). Dead code and unused imports MUST be removed before merge.
+Magic numbers and hardcoded paths MUST be replaced with named constants or
+configuration parameters.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Testing Standards
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Every feature MUST include automated tests before implementation is
+considered complete. Unit tests MUST cover all public functions and edge
+cases. Integration tests MUST validate data pipeline stages end-to-end.
+Test data MUST be deterministic and version-controlled—never rely on
+external or live data sources in tests. Test coverage MUST NOT decrease
+with new changes. Tests MUST run in isolation with no shared mutable state
+between test cases.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Data Pipeline Reliability
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Data pipelines MUST be idempotent—re-running a pipeline with the same
+input MUST produce the same output. Pipeline stages MUST validate input
+data schemas before processing. Failures MUST be logged with sufficient
+context (stage name, input summary, error details) to enable diagnosis
+without re-running. Missing or malformed data MUST be handled explicitly—
+silent data loss is forbidden. Pipeline configuration (file paths, column
+mappings, thresholds) MUST be externalized, not embedded in code.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. CLI Usability
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+All pipeline operations MUST be executable via CLI commands. CLI commands
+MUST provide `--help` documentation describing purpose, arguments, and
+examples. Errors MUST be reported to stderr with actionable messages.
+Normal output MUST go to stdout. Exit codes MUST be non-zero on failure.
+CLI interfaces MUST support both human-readable and machine-parseable
+(JSON/CSV) output formats where applicable.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Correctness Requirements
+
+Numerical computations MUST be validated against known reference values
+or analytical solutions. Data transformations MUST preserve row counts
+unless explicitly filtering—accidental row duplication or loss is
+forbidden. Column types and names MUST be validated after each
+transformation step. Outputs MUST include metadata (timestamp, input
+source, pipeline version) for traceability. Any approximation or
+rounding MUST be documented with rationale and tolerance bounds.
+
+## Development Workflow
+
+- Feature work follows: specification → plan → tasks → implementation
+- Each feature branch MUST pass all tests before merge
+- Code reviews MUST verify compliance with all five core principles
+- Data pipeline changes MUST include before/after output comparisons
+  in the pull request description
+
+## Quality Gates
+
+- All linting and formatting checks MUST pass
+- All unit and integration tests MUST pass
+- No decrease in test coverage
+- CLI `--help` output verified for new or modified commands
+- Pipeline idempotency verified for data processing changes
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes all other development practices for this
+project. Amendments require: (1) a written proposal describing the change,
+(2) review and approval, and (3) a migration plan for any existing code
+that would violate the amended principle. All pull requests and code
+reviews MUST verify compliance with these principles. Added complexity
+MUST be justified against the simplicity implied by these standards.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-06-02 | **Last Amended**: 2026-06-02
