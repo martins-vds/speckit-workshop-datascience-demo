@@ -53,10 +53,10 @@
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
 
 - [X] T010 [P] [US1] Create golden-file fixture `tests/fixtures/soda_2020_10rows.json` — 10 representative rows including at least 1 row with null `sale_dollars` and 1 row with negative `sale_dollars` for quality flag testing
-- [ ] T011 [P] [US1] Write unit tests for SODA client in `tests/test_soda_client.py` — mock httpx to test: single-page fetch, multi-page pagination (response with 50000 rows then < 50000), empty response returns empty list, HTTP 429 retry logic (succeed after 2 retries), HTTP 429 exhaustion (3 failures → raises), connection error raises, malformed JSON raises
+- [X] T011 [P] [US1] Write unit tests for SODA client in `tests/test_soda_client.py` — mock httpx to test: single-page fetch, multi-page pagination (response with 50000 rows then < 50000), empty response returns empty list, HTTP 429 retry logic (succeed after 2 retries), HTTP 429 exhaustion (3 failures → raises), connection error raises, malformed JSON raises
 - [ ] T012 [P] [US1] Write unit tests for Polars transform in `tests/test_transform.py` — test: correct type casting of all numeric/date columns, `_quality_flag` is True when `sale_dollars` is null, `_quality_flag` is True when `sale_dollars` ≤ 0, `_quality_flag` is False for valid rows, unwanted columns (`store_location`, computed) are dropped, row count preserved (no rows dropped)
 - [ ] T013 [P] [US1] Write unit tests for DuckDB operations in `tests/test_db.py` — test: `ensure_schema()` creates table on fresh DB, `upsert_year()` inserts rows correctly, `upsert_year()` deletes old rows for same year before inserting (idempotency), transaction rolls back on simulated error
-- [ ] T014 [P] [US1] Write golden-file integration test in `tests/test_ingest_integration.py` — mock httpx to return `soda_2020_10rows.json`, run full pipeline against in-memory DuckDB, assert: exit code 0, stdout contains correct `Records fetched`, `Records stored`, `Quality issues` counts, DB contains exactly 10 rows, `_quality_flag` set correctly
+- [X] T014 [P] [US1] Write golden-file integration test in `tests/test_ingest_integration.py` — mock httpx to return `soda_2020_10rows.json`, run full pipeline against in-memory DuckDB, assert: exit code 0, stdout contains correct `Records fetched`, `Records stored`, `Quality issues` counts, DB contains exactly 10 rows, `_quality_flag` set correctly
 - [ ] T015 [P] [US1] Write idempotency test in `tests/test_idempotency.py` — run integration pipeline twice with same fixture, assert row count unchanged after second run
 
 ### Implementation for User Story 1
@@ -75,7 +75,7 @@
 
 ### Tests for User Story 4
 
-- [ ] T017 [P] [US4] Write CLI error handling tests in `tests/test_cli_errors.py` — test each failure mode per error-codes contract: invalid year `"abc"` → exit 2, future year → exit 2, no records → exit 1. Verify exact error message format and stderr output.
+- [X] T017 [P] [US4] Write CLI error handling tests in `tests/test_cli_errors.py` — test each failure mode per error-codes contract: invalid year `"abc"` → exit 2, future year → exit 2, no records → exit 1. Verify exact error message format and stderr output.
 
 ### Implementation for User Story 4
 
@@ -89,9 +89,9 @@
 
 **Purpose**: Validation, documentation, and final quality checks
 
-- [ ] T019 [P] Add `.gitignore` entries for `data/*.duckdb`, `.env`, `__pycache__/`, `*.egg-info/`
-- [ ] T020 Run quickstart.md validation — follow quickstart.md steps end-to-end on a clean virtualenv, verify all commands work as documented
-- [ ] T021 Verify CLI `--help` output is clear and documents the `ingest` subcommand and `--year` argument
+- [X] T019 [P] Add `.gitignore` entries for `data/*.duckdb`, `.env`, `__pycache__/`, `*.egg-info/`
+- [X] T020 Run quickstart.md validation — follow quickstart.md steps end-to-end on a clean virtualenv, verify all commands work as documented
+- [X] T021 Verify CLI `--help` output is clear and documents the `ingest` subcommand and `--year` argument
 
 ---
 

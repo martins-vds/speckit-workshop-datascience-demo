@@ -18,6 +18,16 @@ data/*.duckdb
 .DS_Store
 Thumbs.db
 
+# Environment
+.env
+
+# Data
+data/*.duckdb
+
+# OS
+.DS_Store
+Thumbs.db
+
 # IDE
 .idea/
 *.swp
