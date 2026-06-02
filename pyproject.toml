@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iowa-liquor-pipeline"
+version = "0.1.0"
+description = "Iowa Liquor Sales year-based incremental ingestion pipeline"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx",
+    "polars",
+    "duckdb",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+]
+
+[project.scripts]
+pipeline = "pipeline.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

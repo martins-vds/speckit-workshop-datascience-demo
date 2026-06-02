@@ -19,11 +19,11 @@
 
 **Purpose**: Project initialization, packaging, and directory structure
 
-- [ ] T001 Create project directory structure: `src/pipeline/`, `tests/fixtures/`, `data/`
-- [ ] T002 Create `pyproject.toml` with dependencies (httpx, polars, duckdb, python-dotenv) and `[project.scripts] pipeline = "pipeline.cli:main"` entrypoint
-- [ ] T003 [P] Create `.env.example` with `SODA_APP_TOKEN` and `DUCKDB_PATH=./data/iowa_liquor.duckdb`
-- [ ] T004 [P] Create `src/pipeline/__init__.py` (empty package init)
-- [ ] T005 [P] Create `src/pipeline/__main__.py` with `from pipeline.cli import main; main()` for `python -m pipeline` support
+- [X] T001 Create project directory structure: `src/pipeline/`, `tests/fixtures/`, `data/`
+- [X] T002 Create `pyproject.toml` with dependencies (httpx, polars, duckdb, python-dotenv) and `[project.scripts] pipeline = "pipeline.cli:main"` entrypoint
+- [X] T003 [P] Create `.env.example` with `SODA_APP_TOKEN` and `DUCKDB_PATH=./data/iowa_liquor.duckdb`
+- [X] T004 [P] Create `src/pipeline/__init__.py` (empty package init)
+- [X] T005 [P] Create `src/pipeline/__main__.py` with `from pipeline.cli import main; main()` for `python -m pipeline` support
 
 ---
 
@@ -33,10 +33,10 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T006 Implement config loading in `src/pipeline/config.py` — load `.env` via python-dotenv, expose `SODA_APP_TOKEN` (optional), `DUCKDB_PATH` (default `./data/iowa_liquor.duckdb`), `SODA_BASE_URL`, `PAGE_SIZE=50000`
-- [ ] T007 Implement SODA API client in `src/pipeline/soda_client.py` — httpx sync client with year-scoped `$where` pagination, `$limit=50000`, `$order=invoice_line_no`, `X-App-Token` header, retry on HTTP 429 (3 retries, exponential backoff 2s/4s/8s), page-by-page progress printing to stdout per CLI output contract
-- [ ] T008 Implement Polars transform pipeline in `src/pipeline/transform.py` — accept list of dicts, build LazyFrame, drop `store_location` and `:@computed_region_*` columns, cast columns per research.md type mapping, compute `_quality_flag = (sale_dollars.is_null()) | (sale_dollars <= 0)`, return collected DataFrame and quality count
-- [ ] T009 Implement DuckDB operations in `src/pipeline/db.py` — `ensure_schema()` to CREATE TABLE IF NOT EXISTS per data-model.md DDL, `upsert_year(conn, year, df)` to DELETE+INSERT in a single transaction, `get_connection(path)` to open/return DuckDB connection
+- [X] T006 Implement config loading in `src/pipeline/config.py` — load `.env` via python-dotenv, expose `SODA_APP_TOKEN` (optional), `DUCKDB_PATH` (default `./data/iowa_liquor.duckdb`), `SODA_BASE_URL`, `PAGE_SIZE=50000`
+- [X] T007 Implement SODA API client in `src/pipeline/soda_client.py` — httpx sync client with year-scoped `$where` pagination, `$limit=50000`, `$order=invoice_line_no`, `X-App-Token` header, retry on HTTP 429 (3 retries, exponential backoff 2s/4s/8s), page-by-page progress printing to stdout per CLI output contract
+- [X] T008 Implement Polars transform pipeline in `src/pipeline/transform.py` — accept list of dicts, build LazyFrame, drop `store_location` and `:@computed_region_*` columns, cast columns per research.md type mapping, compute `_quality_flag = (sale_dollars.is_null()) | (sale_dollars <= 0)`, return collected DataFrame and quality count
+- [X] T009 Implement DuckDB operations in `src/pipeline/db.py` — `ensure_schema()` to CREATE TABLE IF NOT EXISTS per data-model.md DDL, `upsert_year(conn, year, df)` to DELETE+INSERT in a single transaction, `get_connection(path)` to open/return DuckDB connection
 
 **Checkpoint**: Foundation ready — user story implementation can now begin
 
@@ -52,7 +52,7 @@
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
 
-- [ ] T010 [P] [US1] Create golden-file fixture `tests/fixtures/soda_2020_10rows.json` — 10 representative rows including at least 1 row with null `sale_dollars` and 1 row with negative `sale_dollars` for quality flag testing
+- [X] T010 [P] [US1] Create golden-file fixture `tests/fixtures/soda_2020_10rows.json` — 10 representative rows including at least 1 row with null `sale_dollars` and 1 row with negative `sale_dollars` for quality flag testing
 - [ ] T011 [P] [US1] Write unit tests for SODA client in `tests/test_soda_client.py` — mock httpx to test: single-page fetch, multi-page pagination (response with 50000 rows then < 50000), empty response returns empty list, HTTP 429 retry logic (succeed after 2 retries), HTTP 429 exhaustion (3 failures → raises), connection error raises, malformed JSON raises
 - [ ] T012 [P] [US1] Write unit tests for Polars transform in `tests/test_transform.py` — test: correct type casting of all numeric/date columns, `_quality_flag` is True when `sale_dollars` is null, `_quality_flag` is True when `sale_dollars` ≤ 0, `_quality_flag` is False for valid rows, unwanted columns (`store_location`, computed) are dropped, row count preserved (no rows dropped)
 - [ ] T013 [P] [US1] Write unit tests for DuckDB operations in `tests/test_db.py` — test: `ensure_schema()` creates table on fresh DB, `upsert_year()` inserts rows correctly, `upsert_year()` deletes old rows for same year before inserting (idempotency), transaction rolls back on simulated error
