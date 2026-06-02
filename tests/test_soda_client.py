@@ -172,8 +172,10 @@ class TestRetryLogic:
 
 
 class TestErrorConditions:
+    @patch("pipeline.soda_client.time.sleep")
     @patch("pipeline.soda_client.httpx.Client")
-    def test_connection_error_raises(self, mock_client_cls):
+    def test_connection_error_retries_then_raises(self, mock_client_cls, mock_sleep):
+        """ConnectError should be retried MAX_RETRIES times before raising."""
         client = MagicMock()
         mock_client_cls.return_value.__enter__ = MagicMock(return_value=client)
         mock_client_cls.return_value.__exit__ = MagicMock(return_value=False)
@@ -181,6 +183,31 @@ class TestErrorConditions:
 
         with pytest.raises(ConnectionFailed):
             fetch_year(2020)
+
+        # 1 initial attempt + 3 retries = 4 total calls
+        assert client.get.call_count == 4
+        assert mock_sleep.call_count == 3
+
+    @patch("pipeline.soda_client.time.sleep")
+    @patch("pipeline.soda_client.httpx.Client")
+    def test_connection_error_succeeds_after_retry(self, mock_client_cls, mock_sleep):
+        """ConnectError twice then success → returns data."""
+        client = MagicMock()
+        mock_client_cls.return_value.__enter__ = MagicMock(return_value=client)
+        mock_client_cls.return_value.__exit__ = MagicMock(return_value=False)
+
+        ok = _mock_response(200, [])
+        client.get.side_effect = [
+            httpx.ConnectError("connection refused"),
+            httpx.ConnectError("connection refused"),
+            ok,
+        ]
+
+        result = fetch_year(2020)
+
+        assert result == []
+        assert client.get.call_count == 3
+        assert mock_sleep.call_count == 2
 
     @patch("pipeline.soda_client.httpx.Client")
     def test_malformed_json_raises(self, mock_client_cls):

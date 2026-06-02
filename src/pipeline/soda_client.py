@@ -73,13 +73,19 @@ def _request_with_retry(
     headers: dict[str, str],
     params: dict[str, str],
 ) -> list[dict]:
-    """Make a single API request with retry on HTTP 429."""
+    """Make a single API request with retry on HTTP 429 and connection errors."""
+    last_exc: Exception | None = None
     for attempt in range(MAX_RETRIES + 1):
         try:
             response = client.get(
                 SODA_BASE_URL, headers=headers, params=params
             )
         except (httpx.ConnectError, httpx.TimeoutException) as exc:
+            last_exc = exc
+            if attempt < MAX_RETRIES:
+                wait = BACKOFF_BASE * (2**attempt)
+                time.sleep(wait)
+                continue
             raise ConnectionFailed(str(exc)) from exc
 
         if response.status_code == 429:
