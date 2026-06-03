@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import time
 
+import math
+
 import httpx
 
 from pipeline.config import PAGE_SIZE, SODA_APP_TOKEN, SODA_BASE_URL
@@ -45,6 +47,13 @@ def fetch_year(year: int) -> list[dict]:
     print(f"Fetching Iowa Liquor Sales for {year}...")
 
     with httpx.Client(timeout=30.0) as client:
+        total_count = _fetch_count(client, headers, where_clause)
+        if total_count is not None:
+            total_pages = math.ceil(total_count / PAGE_SIZE)
+            print(f"  Total records for {year}: {total_count:,} ({total_pages} pages)")
+        else:
+            total_pages = None
+
         while True:
             params = {
                 "$where": where_clause,
@@ -69,7 +78,8 @@ def fetch_year(year: int) -> list[dict]:
                 break
             prev_first_row = rows[0]
 
-            print(f"  Page {page}: {len(rows)} records")
+            page_label = f"Page {page}/{total_pages}" if total_pages else f"Page {page}"
+            print(f"  {page_label}: {len(rows)} records (total so far: {len(all_rows) + len(rows):,})")
             all_rows.extend(rows)
 
             if len(rows) < PAGE_SIZE:
@@ -78,6 +88,30 @@ def fetch_year(year: int) -> list[dict]:
             offset += PAGE_SIZE
 
     return all_rows
+
+
+def _fetch_count(
+    client: httpx.Client,
+    headers: dict[str, str],
+    where_clause: str,
+) -> int | None:
+    """Query the total record count for the given $where filter.
+
+    Returns None if the count query fails (pagination still proceeds).
+    """
+    params = {
+        "$select": "count(*)",
+        "$where": where_clause,
+    }
+    try:
+        rows = _request_with_retry(client, headers, params)
+        if rows and isinstance(rows[0], dict):
+            # The API returns [{"count": "123456"}] or [{"count_1": "123456"}]
+            value = next(iter(rows[0].values()))
+            return int(value)
+    except Exception:
+        pass
+    return None
 
 
 def _request_with_retry(

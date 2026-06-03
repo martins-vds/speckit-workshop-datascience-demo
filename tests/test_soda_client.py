@@ -93,7 +93,7 @@ class TestFetchYearPagination:
         result = fetch_year(2020)
 
         assert len(result) == 100
-        assert client.get.call_count == 1
+        assert client.get.call_count == 2  # 1 count query + 1 data page
 
     @patch("pipeline.soda_client.PAGE_SIZE", 3)
     @patch("pipeline.soda_client.httpx.Client")
@@ -106,7 +106,9 @@ class TestFetchYearPagination:
         page1 = [{"invoice_line_no": f"INV-{i}"} for i in range(3)]
         page2 = [{"invoice_line_no": f"INV-{i}"} for i in range(3, 5)]
 
+        count_resp = _mock_response(200, [{"count": "5"}])
         client.get.side_effect = [
+            count_resp,
             _mock_response(200, page1),
             _mock_response(200, page2),
         ]
@@ -114,7 +116,7 @@ class TestFetchYearPagination:
         result = fetch_year(2020)
 
         assert len(result) == 5
-        assert client.get.call_count == 2
+        assert client.get.call_count == 3  # 1 count query + 2 data pages
 
     @patch("pipeline.soda_client.PAGE_SIZE", 3)
     @patch("pipeline.soda_client.httpx.Client")
@@ -132,7 +134,7 @@ class TestFetchYearPagination:
 
         # Should detect duplicate data and stop, not loop forever
         assert len(result) == 3  # only first page's data
-        assert client.get.call_count == 2  # fetched page 1, detected dup on page 2
+        assert client.get.call_count == 3  # 1 count query + page 1 + dup detection on page 2
 
     @patch("pipeline.soda_client.httpx.Client")
     def test_empty_response_returns_empty_list(self, mock_client_cls):
@@ -162,8 +164,9 @@ class TestRetryLogic:
         r429 = _mock_response(429)
         r429.raise_for_status = MagicMock()  # don't raise on 429, handled by retry
         ok = _mock_response(200, [{"invoice_line_no": "INV-1"}])
+        count_resp = _mock_response(200, [{"count": "1"}])
 
-        client.get.side_effect = [r429, r429, ok]
+        client.get.side_effect = [count_resp, r429, r429, ok]
 
         result = fetch_year(2020)
 
@@ -202,9 +205,9 @@ class TestErrorConditions:
         with pytest.raises(ConnectionFailed):
             fetch_year(2020)
 
-        # 1 initial attempt + 3 retries = 4 total calls
-        assert client.get.call_count == 4
-        assert mock_sleep.call_count == 3
+        # 4 calls for count query (all fail, caught by _fetch_count) + 4 calls for data query
+        assert client.get.call_count == 8
+        assert mock_sleep.call_count == 6  # 3 retries for count + 3 retries for data
 
     @patch("pipeline.soda_client.time.sleep")
     @patch("pipeline.soda_client.httpx.Client")
@@ -216,6 +219,7 @@ class TestErrorConditions:
 
         ok = _mock_response(200, [])
         client.get.side_effect = [
+            _mock_response(200, [{"count": "0"}]),
             httpx.ConnectError("connection refused"),
             httpx.ConnectError("connection refused"),
             ok,
@@ -224,7 +228,7 @@ class TestErrorConditions:
         result = fetch_year(2020)
 
         assert result == []
-        assert client.get.call_count == 3
+        assert client.get.call_count == 4  # 1 count + 2 errors + 1 success
         assert mock_sleep.call_count == 2
 
     @patch("pipeline.soda_client.httpx.Client")
