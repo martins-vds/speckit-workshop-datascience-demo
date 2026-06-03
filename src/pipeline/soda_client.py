@@ -126,7 +126,7 @@ def _request_with_retry(
             response = client.get(
                 SODA_BASE_URL, headers=headers, params=params
             )
-        except (httpx.ConnectError, httpx.TimeoutException) as exc:
+        except (httpx.ConnectError, httpx.TimeoutException, httpx.RemoteProtocolError) as exc:
             last_exc = exc
             if attempt < MAX_RETRIES:
                 wait = BACKOFF_BASE * (2**attempt)
