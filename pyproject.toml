@@ -13,6 +13,7 @@ dependencies = [
     "duckdb",
     "pyarrow",
     "python-dotenv",
+    "plotly",
 ]
 
 [project.optional-dependencies]

@@ -14,15 +14,8 @@ venv/
 # Data
 data/*.duckdb
 
-# OS
-.DS_Store
-Thumbs.db
-
-# Environment
-.env
-
-# Data
-data/*.duckdb
+# Output
+output/
 
 # OS
 .DS_Store
