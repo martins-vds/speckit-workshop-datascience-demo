@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from unittest.mock import patch
 
 import duckdb
 import pytest
@@ -17,8 +16,18 @@ from pipeline.charts import generate_charts
 FIXTURE_PATH = Path(__file__).parent / "fixtures" / "soda_2020_10rows.json"
 
 MONTH_ORDER = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
 ]
 
 
@@ -44,8 +53,15 @@ def report(populated_db):
 
 class TestGoldenFileIntegration:
     def test_json_has_all_top_level_keys(self, report):
-        required = {"year", "generated_at", "summary", "top_sellers",
-                     "top_counties", "monthly_trend", "quality_summary"}
+        required = {
+            "year",
+            "generated_at",
+            "summary",
+            "top_sellers",
+            "top_counties",
+            "monthly_trend",
+            "quality_summary",
+        }
         assert required.issubset(report.keys())
 
     def test_json_is_serializable(self, report):

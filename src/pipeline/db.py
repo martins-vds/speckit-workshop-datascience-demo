@@ -46,21 +46,15 @@ def ensure_schema(conn: duckdb.DuckDBPyConnection) -> None:
     conn.execute(_CREATE_TABLE_SQL)
 
 
-def upsert_year(
-    conn: duckdb.DuckDBPyConnection, year: int, df: pl.DataFrame
-) -> None:
+def upsert_year(conn: duckdb.DuckDBPyConnection, year: int, df: pl.DataFrame) -> None:
     """Delete existing rows for the year, then insert new rows.
 
     Runs in a single transaction so failure rolls back cleanly.
     """
     conn.execute("BEGIN TRANSACTION")
     try:
-        conn.execute(
-            "DELETE FROM sales WHERE year(date) = ?", [year]
-        )
-        conn.execute(
-            "INSERT INTO sales SELECT * FROM df"
-        )
+        conn.execute("DELETE FROM sales WHERE year(date) = ?", [year])
+        conn.execute("INSERT INTO sales SELECT * FROM df")
         conn.execute("COMMIT")
     except Exception:
         conn.execute("ROLLBACK")

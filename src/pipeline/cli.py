@@ -31,6 +31,17 @@ def _build_parser() -> argparse.ArgumentParser:
         help="List all years currently stored in the database",
     )
 
+    # insights subcommand
+    insights_parser = subparsers.add_parser(
+        "insights",
+        help="Generate insights report and charts for a year of data",
+    )
+    insights_parser.add_argument(
+        "--year",
+        required=True,
+        help="4-digit calendar year to analyse (e.g., 2024)",
+    )
+
     # drop-year subcommand
     drop_parser = subparsers.add_parser(
         "drop-year",
@@ -131,6 +142,80 @@ def _run_ingest(year: int) -> None:
     print(f"  Quality issues:   {quality_count}")
 
 
+def _run_insights(year: int) -> None:
+    """Generate insights report and charts for a given year."""
+    import json
+    import os
+
+    from pipeline.config import DUCKDB_PATH
+    from pipeline.db import get_connection
+    from pipeline.insights import generate_insights
+    from pipeline.charts import generate_charts
+
+    try:
+        conn = get_connection(DUCKDB_PATH)
+    except Exception as exc:
+        print(
+            f"Error: Failed to read from database at '{DUCKDB_PATH}'. {exc}",
+            file=sys.stderr,
+        )
+        sys.exit(6)
+
+    try:
+        report = generate_insights(conn, year)
+    except Exception as exc:
+        conn.close()
+        print(
+            f"Error: Failed to read from database at '{DUCKDB_PATH}'. {exc}",
+            file=sys.stderr,
+        )
+        sys.exit(6)
+
+    if report["summary"]["total_rows"] == 0:
+        conn.close()
+        print(
+            f"Error: no data for {year}. Run 'pipeline ingest --year {year}' first.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    conn.close()
+
+    json_path = f"output/insights_{year}.json"
+    html_path = f"output/charts_{year}.html"
+
+    try:
+        os.makedirs("output", exist_ok=True)
+        with open(json_path, "w", encoding="utf-8") as f:
+            json.dump(report, f, indent=2, ensure_ascii=False)
+        generate_charts(
+            report["monthly_trend"],
+            report["top_sellers"],
+            year,
+            html_path,
+        )
+    except Exception as exc:
+        print(
+            f"Error: Failed to write output files. {exc}",
+            file=sys.stderr,
+        )
+        sys.exit(7)
+
+    total_revenue = report["summary"]["total_revenue"]
+    top_item = (
+        report["top_sellers"][0]["item_description"]
+        if report["top_sellers"]
+        else "(none)"
+    )
+
+    print(f"Insights generated for {year}.")
+    print(f"  JSON report:   {json_path}")
+    print(f"  HTML charts:   {html_path}")
+    print(f"  Total rows:    {report['summary']['total_rows']}")
+    print(f"  Total revenue: ${total_revenue:,.2f}")
+    print(f"  Top item:      {top_item}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = _build_parser()
     args = parser.parse_args(argv)
@@ -142,6 +227,9 @@ def main(argv: list[str] | None = None) -> None:
     if args.command == "ingest":
         year = _validate_year(args.year)
         _run_ingest(year)
+    elif args.command == "insights":
+        year = _validate_year(args.year)
+        _run_insights(year)
     elif args.command == "list-years":
         raise NotImplementedError("list-years command not yet implemented")
     elif args.command == "drop-year":

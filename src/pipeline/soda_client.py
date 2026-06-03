@@ -36,9 +36,7 @@ def fetch_year(year: int) -> list[dict]:
     if SODA_APP_TOKEN:
         headers["X-App-Token"] = SODA_APP_TOKEN
 
-    where_clause = (
-        f"date between '{year}-01-01T00:00:00' and '{year}-12-31T23:59:59'"
-    )
+    where_clause = f"date between '{year}-01-01T00:00:00' and '{year}-12-31T23:59:59'"
     offset = 0
     all_rows: list[dict] = []
     page = 0
@@ -79,7 +77,9 @@ def fetch_year(year: int) -> list[dict]:
             prev_first_row = rows[0]
 
             page_label = f"Page {page}/{total_pages}" if total_pages else f"Page {page}"
-            print(f"  {page_label}: {len(rows)} records (total so far: {len(all_rows) + len(rows):,})")
+            print(
+                f"  {page_label}: {len(rows)} records (total so far: {len(all_rows) + len(rows):,})"
+            )
             all_rows.extend(rows)
 
             if len(rows) < PAGE_SIZE:
@@ -123,10 +123,12 @@ def _request_with_retry(
     last_exc: Exception | None = None
     for attempt in range(MAX_RETRIES + 1):
         try:
-            response = client.get(
-                SODA_BASE_URL, headers=headers, params=params
-            )
-        except (httpx.ConnectError, httpx.TimeoutException, httpx.RemoteProtocolError) as exc:
+            response = client.get(SODA_BASE_URL, headers=headers, params=params)
+        except (
+            httpx.ConnectError,
+            httpx.TimeoutException,
+            httpx.RemoteProtocolError,
+        ) as exc:
             last_exc = exc
             if attempt < MAX_RETRIES:
                 wait = BACKOFF_BASE * (2**attempt)
@@ -139,23 +141,17 @@ def _request_with_retry(
                 wait = BACKOFF_BASE * (2**attempt)
                 time.sleep(wait)
                 continue
-            raise RateLimitExceeded(
-                "SODA API rate limit exceeded after retries."
-            )
+            raise RateLimitExceeded("SODA API rate limit exceeded after retries.")
 
         if response.status_code >= 500:
-            raise ConnectionFailed(
-                f"Server error: HTTP {response.status_code}"
-            )
+            raise ConnectionFailed(f"Server error: HTTP {response.status_code}")
 
         response.raise_for_status()
 
         try:
             data = response.json()
         except Exception as exc:
-            raise MalformedResponse(
-                "Response could not be parsed as JSON."
-            ) from exc
+            raise MalformedResponse("Response could not be parsed as JSON.") from exc
 
         if not isinstance(data, list):
             raise MalformedResponse("Expected a JSON array from SODA API.")

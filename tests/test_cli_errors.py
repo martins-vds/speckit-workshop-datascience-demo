@@ -58,6 +58,7 @@ class TestNoRecords:
             # We need to patch where it's looked up inside _run_ingest
             with patch("pipeline.soda_client.httpx.Client") as mock_client_cls:
                 from unittest.mock import MagicMock
+
                 client = MagicMock()
                 mock_client_cls.return_value.__enter__ = MagicMock(return_value=client)
                 mock_client_cls.return_value.__exit__ = MagicMock(return_value=False)

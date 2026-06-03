@@ -42,9 +42,7 @@ def transform(rows: list[dict]) -> tuple[pl.DataFrame, int]:
 
     # Cast date column
     lf = lf.with_columns(
-        pl.col("date")
-        .str.to_datetime("%Y-%m-%dT%H:%M:%S%.f")
-        .alias("date")
+        pl.col("date").str.to_datetime("%Y-%m-%dT%H:%M:%S%.f").alias("date")
     )
 
     # Cast integer columns
@@ -59,8 +57,9 @@ def transform(rows: list[dict]) -> tuple[pl.DataFrame, int]:
 
     # Compute quality flag
     lf = lf.with_columns(
-        (pl.col("sale_dollars").is_null() | (pl.col("sale_dollars") <= 0))
-        .alias("_quality_flag")
+        (pl.col("sale_dollars").is_null() | (pl.col("sale_dollars") <= 0)).alias(
+            "_quality_flag"
+        )
     )
 
     df = lf.collect()

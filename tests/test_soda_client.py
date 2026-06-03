@@ -60,7 +60,9 @@ class TestSodaURLBuilder:
 
         fetch_year(2020)
 
-        params = client.get.call_args.kwargs.get("params") or client.get.call_args[1].get("params")
+        params = client.get.call_args.kwargs.get("params") or client.get.call_args[
+            1
+        ].get("params")
         assert params["$order"] == "invoice_line_no"
 
     @patch("pipeline.soda_client.httpx.Client")
@@ -72,7 +74,9 @@ class TestSodaURLBuilder:
 
         fetch_year(2020)
 
-        params = client.get.call_args.kwargs.get("params") or client.get.call_args[1].get("params")
+        params = client.get.call_args.kwargs.get("params") or client.get.call_args[
+            1
+        ].get("params")
         assert params["$limit"] == "50000"
 
 
@@ -134,7 +138,9 @@ class TestFetchYearPagination:
 
         # Should detect duplicate data and stop, not loop forever
         assert len(result) == 3  # only first page's data
-        assert client.get.call_count == 3  # 1 count query + page 1 + dup detection on page 2
+        assert (
+            client.get.call_count == 3
+        )  # 1 count query + page 1 + dup detection on page 2
 
     @patch("pipeline.soda_client.httpx.Client")
     def test_empty_response_returns_empty_list(self, mock_client_cls):

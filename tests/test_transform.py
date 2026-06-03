@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import polars as pl
-import pytest
 
 from pipeline.transform import transform
 
@@ -129,12 +128,30 @@ class TestColumnDropping:
         row[":@computed_region_foo"] = "bar"
         df, _ = transform([row])
         expected = {
-            "invoice_line_no", "date", "store", "name", "address",
-            "city", "zipcode", "county_number", "county", "category",
-            "category_name", "vendor_no", "vendor_name", "itemno",
-            "im_desc", "pack", "bottle_volume_ml", "state_bottle_cost",
-            "state_bottle_retail", "sale_bottles", "sale_dollars",
-            "sale_liters", "sale_gallons", "_quality_flag",
+            "invoice_line_no",
+            "date",
+            "store",
+            "name",
+            "address",
+            "city",
+            "zipcode",
+            "county_number",
+            "county",
+            "category",
+            "category_name",
+            "vendor_no",
+            "vendor_name",
+            "itemno",
+            "im_desc",
+            "pack",
+            "bottle_volume_ml",
+            "state_bottle_cost",
+            "state_bottle_retail",
+            "sale_bottles",
+            "sale_dollars",
+            "sale_liters",
+            "sale_gallons",
+            "_quality_flag",
         }
         assert set(df.columns) == expected
 

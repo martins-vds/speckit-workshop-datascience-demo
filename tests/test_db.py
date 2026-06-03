@@ -6,7 +6,7 @@ import duckdb
 import polars as pl
 import pytest
 
-from pipeline.db import ensure_schema, get_connection, upsert_year
+from pipeline.db import ensure_schema, upsert_year
 
 
 class TestEnsureSchema:
@@ -45,12 +45,30 @@ class TestEnsureSchema:
         col_names = [c[0] for c in cols]
 
         expected = [
-            "invoice_line_no", "date", "store", "name", "address",
-            "city", "zipcode", "county_number", "county", "category",
-            "category_name", "vendor_no", "vendor_name", "itemno",
-            "im_desc", "pack", "bottle_volume_ml", "state_bottle_cost",
-            "state_bottle_retail", "sale_bottles", "sale_dollars",
-            "sale_liters", "sale_gallons", "_quality_flag",
+            "invoice_line_no",
+            "date",
+            "store",
+            "name",
+            "address",
+            "city",
+            "zipcode",
+            "county_number",
+            "county",
+            "category",
+            "category_name",
+            "vendor_no",
+            "vendor_name",
+            "itemno",
+            "im_desc",
+            "pack",
+            "bottle_volume_ml",
+            "state_bottle_cost",
+            "state_bottle_retail",
+            "sale_bottles",
+            "sale_dollars",
+            "sale_liters",
+            "sale_gallons",
+            "_quality_flag",
         ]
         assert col_names == expected
         conn.close()
@@ -76,6 +94,7 @@ class TestEnsureSchema:
 def _make_df(rows: list[dict]) -> pl.DataFrame:
     """Build a Polars DataFrame matching the sales schema from raw dicts."""
     from pipeline.transform import transform
+
     return transform(rows)[0]
 
 

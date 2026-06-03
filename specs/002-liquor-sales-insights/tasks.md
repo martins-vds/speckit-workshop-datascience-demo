@@ -54,7 +54,7 @@
 
 ### Implementation for User Story 1
 
-- [ ] T009 [US1] Wire `insights` subcommand into CLI in `src/pipeline/cli.py` — add `insights` parser with `--year` argument to `_build_parser()`, add `_run_insights(year)` function that: opens DuckDB connection via `get_connection(DUCKDB_PATH)`, calls `generate_insights(conn, year)`, creates `output/` directory via `os.makedirs("output", exist_ok=True)`, writes JSON via `json.dump` with `indent=2` and `ensure_ascii=False`, calls `generate_charts` for HTML output, prints stdout summary per cli-output contract, closes connection. Wire into `main()` dispatch.
+- [X] T009 [US1] Wire `insights` subcommand into CLI in `src/pipeline/cli.py` — add `insights` parser with `--year` argument to `_build_parser()`, add `_run_insights(year)` function that: opens DuckDB connection via `get_connection(DUCKDB_PATH)`, calls `generate_insights(conn, year)`, creates `output/` directory via `os.makedirs("output", exist_ok=True)`, writes JSON via `json.dump` with `indent=2` and `ensure_ascii=False`, calls `generate_charts` for HTML output, prints stdout summary per cli-output contract, closes connection. Wire into `main()` dispatch.
 
 **Checkpoint**: At this point, `pipeline insights --year <YEAR>` should be fully functional and all tests should pass
 
@@ -68,11 +68,11 @@
 
 ### Tests for User Story 2
 
-- [ ] T010 [P] [US2] Write error handling tests in `tests/test_insights_errors.py` — test: no data for year exits with code 1 and prints `Error: no data for {YEAR}. Run 'pipeline ingest --year {YEAR}' first.` to stderr; invalid year "abc" exits with code 2; future year exits with code 2; DuckDB read error exits with code 6; file write error (e.g., read-only directory) exits with code 7
+- [X] T010 [P] [US2] Write error handling tests in `tests/test_insights_errors.py` — test: no data for year exits with code 1 and prints `Error: no data for {YEAR}. Run 'pipeline ingest --year {YEAR}' first.` to stderr; invalid year "abc" exits with code 2; future year exits with code 2; DuckDB read error exits with code 6; file write error (e.g., read-only directory) exits with code 7
 
 ### Implementation for User Story 2
 
-- [ ] T011 [US2] Implement error handling in `src/pipeline/cli.py` `_run_insights()` — check if `summary["total_rows"] == 0` and exit 1 with correct message to stderr; wrap DuckDB connection/query in try/except for exit 6; wrap file writes in try/except for exit 7
+- [X] T011 [US2] Implement error handling in `src/pipeline/cli.py` `_run_insights()` — check if `summary["total_rows"] == 0` and exit 1 with correct message to stderr; wrap DuckDB connection/query in try/except for exit 6; wrap file writes in try/except for exit 7
 
 **Checkpoint**: All error scenarios tested and producing correct exit codes and messages
 
@@ -82,8 +82,8 @@
 
 **Purpose**: Validation, gitignore, and final quality checks
 
-- [ ] T012 Run quickstart.md validation — follow quickstart.md steps end-to-end on existing virtualenv, verify all commands work as documented
-- [ ] T013 Verify CLI `--help` output includes the `insights` subcommand and documents `--year` argument
+- [X] T012 Run quickstart.md validation — follow quickstart.md steps end-to-end on existing virtualenv, verify all commands work as documented
+- [X] T013 Verify CLI `--help` output includes the `insights` subcommand and documents `--year` argument
 
 ---
 

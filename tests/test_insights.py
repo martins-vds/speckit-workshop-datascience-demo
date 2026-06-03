@@ -112,8 +112,18 @@ class TestQueryMonthlyTrend:
     def test_ordered_chronologically(self, populated_db):
         trend = query_monthly_trend(populated_db, 2020)
         month_order = [
-            "January", "February", "March", "April", "May", "June",
-            "July", "August", "September", "October", "November", "December",
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December",
         ]
         months = [entry["month"] for entry in trend]
         expected = [m for m in month_order if m in months]

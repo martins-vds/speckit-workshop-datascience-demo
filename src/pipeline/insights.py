@@ -68,9 +68,7 @@ def query_top_sellers(
     return result
 
 
-def query_top_counties(
-    conn: duckdb.DuckDBPyConnection, year: int
-) -> list[dict]:
+def query_top_counties(conn: duckdb.DuckDBPyConnection, year: int) -> list[dict]:
     """Return top 10 counties by revenue (Q3)."""
     rows = conn.execute(
         """
@@ -88,15 +86,10 @@ def query_top_counties(
         [year],
     ).fetchall()
 
-    return [
-        {"county": r[0], "total_revenue": r[1], "store_count": r[2]}
-        for r in rows
-    ]
+    return [{"county": r[0], "total_revenue": r[1], "store_count": r[2]} for r in rows]
 
 
-def query_monthly_trend(
-    conn: duckdb.DuckDBPyConnection, year: int
-) -> list[dict]:
+def query_monthly_trend(conn: duckdb.DuckDBPyConnection, year: int) -> list[dict]:
     """Return per-month aggregations ordered chronologically (Q4)."""
     rows = conn.execute(
         """
@@ -125,9 +118,7 @@ def query_monthly_trend(
     ]
 
 
-def query_quality_breakdown(
-    conn: duckdb.DuckDBPyConnection, year: int
-) -> dict:
+def query_quality_breakdown(conn: duckdb.DuckDBPyConnection, year: int) -> dict:
     """Return quality issue breakdown (Q5)."""
     row = conn.execute(
         """

@@ -11,7 +11,7 @@ import pytest
 
 from pipeline.soda_client import fetch_year
 from pipeline.transform import transform
-from pipeline.db import ensure_schema, upsert_year, get_connection
+from pipeline.db import ensure_schema, upsert_year
 
 FIXTURE_PATH = Path(__file__).parent / "fixtures" / "soda_2020_10rows.json"
 
@@ -75,7 +75,9 @@ class TestGoldenFileIntegration:
         assert flagged == 2, f"Expected 2 flagged rows in DB, got {flagged}"
 
     @patch("pipeline.soda_client.httpx.Client")
-    def test_unwanted_columns_dropped(self, mock_client_cls, fixture_rows, in_memory_db):
+    def test_unwanted_columns_dropped(
+        self, mock_client_cls, fixture_rows, in_memory_db
+    ):
         """store_location and computed_region columns must not reach DuckDB."""
         client = MagicMock()
         mock_client_cls.return_value.__enter__ = MagicMock(return_value=client)
